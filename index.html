@@ -1,31 +1,50 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>جارك | منصة تأجير المعدات</title>
+<meta name="theme-color" content="#10283f">
+<title>جارك | منصة تأجير المعدات في مصر</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial;background:#f5f7fa;color:#172536}
-header{background:#10283f;color:white;padding:22px 7%;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:27px;font-weight:bold;color:#e8b84b}
-header a{color:white;text-decoration:none;margin-right:18px}
-.hero{padding:75px 8%;background:linear-gradient(120deg,#10283f,#24516b);color:white;text-align:center}
-.hero h1{font-size:38px;margin:0 0 18px}
-.hero p{font-size:18px;color:#e0e8ef}
-.search{background:white;padding:15px;border-radius:12px;max-width:750px;margin:30px auto;display:flex;gap:10px}
-input,select{padding:14px;border:1px solid #ddd;border-radius:8px;min-width:0;flex:1}
-button{background:#e8b84b;border:0;padding:14px 24px;border-radius:8px;font-weight:bold;cursor:pointer}
-section{padding:45px 8%}
-h2{color:#10283f}
-.categories,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
-.category,.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 15px #10283f12}
+:root{--navy:#10283f;--blue:#24516b;--gold:#e8b84b;--bg:#f4f6f9}
+body{margin:0;font-family:Tahoma,Arial;background:var(--bg);color:#172536}
+header{background:var(--navy);color:white;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{font-size:28px;font-weight:bold;color:var(--gold)}
+nav a{color:white;text-decoration:none;margin-right:20px;font-size:14px}
+.hero{padding:65px 7%;background:linear-gradient(120deg,#10283f,#24516b);color:white;text-align:center}
+.hero h1{font-size:36px;margin:0 0 15px}
+.hero p{font-size:17px;color:#e0e8ef;line-height:1.8}
+.search-box{background:white;color:#172536;padding:22px;border-radius:16px;max-width:850px;margin:30px auto 0;box-shadow:0 10px 35px #0002;text-align:right}
+.search-box label{display:block;font-weight:bold;margin:12px 0 7px;font-size:14px}
+input,select{width:100%;padding:14px;border:1px solid #dce1e7;border-radius:9px;font-size:15px;background:white;outline:none}
+input:focus,select:focus{border-color:#d4a333}
+.search-row{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+button{background:var(--gold);border:0;padding:14px 20px;border-radius:9px;font-weight:bold;cursor:pointer;font-size:15px}
+button:hover{filter:brightness(.96)}
+.search-button{width:100%;margin-top:17px}
+.location-button{background:#edf2f6;color:var(--navy);width:100%;margin-top:12px}
+.hint{font-size:12px;color:#718096;margin-top:8px;line-height:1.7}
+#status{font-size:13px;color:#24516b;margin-top:12px;line-height:1.7}
+section{padding:45px 7%}
+h2{color:var(--navy);margin-top:0}
+.categories,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:17px}
+.category,.card{background:white;padding:22px;border-radius:13px;box-shadow:0 3px 15px #10283f0d}
 .category{text-align:center;font-weight:bold}
-.card h3{margin-top:0;color:#10283f}
-.price{color:#b88620;font-weight:bold}
-.empty{text-align:center;padding:35px;color:#657587}
-footer{background:#10283f;color:white;text-align:center;padding:25px}
-@media(max-width:600px){header{padding:18px 5%}header nav{display:none}.hero h1{font-size:28px}.search{flex-direction:column}}
+.category span{display:block;font-size:30px;margin-bottom:10px}
+.card h3{color:var(--navy)}
+.empty{text-align:center;padding:35px;color:#657587;background:white;border-radius:12px;grid-column:1/-1;line-height:1.9}
+.section-note{color:#718096;font-size:13px;line-height:1.8}
+footer{background:var(--navy);color:white;text-align:center;padding:25px;line-height:1.8}
+@media(max-width:650px){
+header{padding:16px 5%}
+nav{display:none}
+.hero{padding:48px 5%}
+.hero h1{font-size:27px}
+.search-row{grid-template-columns:1fr}
+section{padding:35px 5%}
+}
 </style>
 </head>
 <body>
@@ -41,52 +60,122 @@ footer{background:#10283f;color:white;text-align:center;padding:25px}
 
 <div class="hero" id="home">
 <h1>المعدة اللي محتاجها... أقرب مما تتخيل</h1>
-<p>منصة تجمع أصحاب المعدات والباحثين عن تأجيرها في كل أنحاء مصر.</p>
-<div class="search">
-<input id="search" placeholder="ابحث عن معدة...">
-<select id="governorate">
-<option value="">كل المحافظات</option>
-<option>القاهرة</option>
-<option>الجيزة</option>
-<option>الدقهلية</option>
-<option>الإسكندرية</option>
-<option>الشرقية</option>
-<option>القليوبية</option>
+<p>منصة تجمع أصحاب المعدات والباحثين عن تأجيرها في جميع أنحاء مصر.</p>
+
+<div class="search-box">
+<label for="search">ما المعدة التي تبحث عنها؟</label>
+<input id="search" type="search" placeholder="مثال: حفار، ونش، جرار زراعي...">
+
+<label for="place">ابحث في أي مكان داخل مصر</label>
+<input id="place" type="text" placeholder="اكتب المحافظة أو المدينة أو القرية أو المنطقة">
+
+<div class="hint">مش لازم تختار من قائمة محددة. اكتب اسم أي مكان تريده.</div>
+
+<div class="search-row">
+<div>
+<label for="radius">نطاق البحث</label>
+<select id="radius">
+<option value="10">حتى 10 كم</option>
+<option value="25" selected>حتى 25 كم</option>
+<option value="50">حتى 50 كم</option>
+<option value="100">حتى 100 كم</option>
+<option value="all">كل أنحاء مصر</option>
 </select>
-<button onclick="searchEquipment()">ابحث</button>
+</div>
+<div>
+<label for="sort">ترتيب النتائج</label>
+<select id="sort">
+<option value="nearest">الأقرب أولًا</option>
+<option value="newest">الأحدث أولًا</option>
+</select>
+</div>
+</div>
+
+<button class="location-button" onclick="useMyLocation()">📍 استخدم موقعي الحالي (اختياري)</button>
+<button class="search-button" onclick="searchEquipment()">ابحث عن المعدات</button>
+<div id="status" aria-live="polite"></div>
+<div class="hint">يمكنك البحث بعنوان آخر بدل موقعك الحالي. لن نطلب موقعك إلا إذا ضغطت على زر تحديد الموقع.</div>
 </div>
 </div>
 
 <section id="categories">
 <h2>تصفح الأقسام</h2>
 <div class="categories">
-<div class="category">🏗️ معدات البناء</div>
-<div class="category">🚜 معدات زراعية</div>
-<div class="category">⚡ معدات كهربائية</div>
-<div class="category">🔧 معدات صناعية</div>
-<div class="category">🚚 معدات النقل</div>
-<div class="category">🛠️ أدوات ومعدات متنوعة</div>
+<div class="category"><span>🏗️</span>معدات البناء</div>
+<div class="category"><span>🚜</span>معدات زراعية</div>
+<div class="category"><span>⚡</span>معدات كهربائية</div>
+<div class="category"><span>🔧</span>معدات صناعية</div>
+<div class="category"><span>🚚</span>معدات النقل</div>
+<div class="category"><span>🛠️</span>أدوات ومعدات متنوعة</div>
 </div>
 </section>
 
 <section id="equipment">
 <h2>المعدات المتاحة</h2>
+<p class="section-note">ستظهر هنا المعدات المنشورة من أصحابها بعد ربط المنصة بقاعدة البيانات.</p>
 <div class="cards" id="results">
-<div class="empty">قريبًا ستظهر هنا المعدات المعروضة للتأجير.</div>
+<div class="empty">لا توجد معدات معروضة حاليًا. سيتم عرض المعدات الحقيقية هنا بعد ربط قاعدة البيانات.</div>
 </div>
 </section>
 
 <footer>
-جارك © 2026 — منصة تأجير المعدات في مصر
+جارك © 2026 — منصة تأجير المعدات في جميع أنحاء مصر
 </footer>
 
 <script>
-function searchEquipment(){
-const q=document.getElementById('search').value;
-const g=document.getElementById('governorate').value;
-alert('بحثك: '+(q||'كل المعدات')+' - '+(g||'كل المحافظات')+'\nسيتم ربط البحث بقاعدة البيانات في الخطوات القادمة.');
-}
-</script>
+let userLocation = null;
 
+function setStatus(message){
+document.getElementById("status").textContent = message;
+}
+
+function useMyLocation(){
+if(!navigator.geolocation){
+setStatus("المتصفح لا يدعم تحديد الموقع.");
+return;
+}
+
+setStatus("في انتظار السماح بالوصول إلى موقعك...");
+
+navigator.geolocation.getCurrentPosition(
+function(position){
+userLocation = {
+lat:position.coords.latitude,
+lng:position.coords.longitude
+};
+setStatus("تم تحديد موقعك بنجاح. يمكنك الآن البحث بالقرب منك.");
+},
+function(){
+setStatus("لم نتمكن من تحديد موقعك. يمكنك كتابة المكان يدويًا.");
+},
+{enableHighAccuracy:true,timeout:10000,maximumAge:60000}
+);
+}
+
+function searchEquipment(){
+const query = document.getElementById("search").value.trim();
+const place = document.getElementById("place").value.trim();
+const radius = document.getElementById("radius").value;
+const sort = document.getElementById("sort").value;
+
+if(!query && !place && !userLocation){
+setStatus("اكتب اسم المعدة أو المكان، أو اختر موقعك الحالي.");
+return;
+}
+
+const searchData = {
+equipment:query,
+place:place,
+radius:radius,
+sort:sort,
+userLocation:userLocation
+};
+
+console.log("Search request:",searchData);
+
+setStatus("تم تجهيز بيانات البحث. البحث الفعلي وعرض المعدات يحتاجان ربط قاعدة البيانات وخدمة تحديد الأماكن.");
+}
+
+</script>
 </body>
 </html>
