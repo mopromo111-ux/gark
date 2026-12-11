@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جارك | منصة تأجير المعدات</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial;background:#f5f7fa;color:#172536}
+header{background:#10283f;color:white;padding:22px 7%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;font-weight:bold;color:#e8b84b}
+header a{color:white;text-decoration:none;margin-right:18px}
+.hero{padding:75px 8%;background:linear-gradient(120deg,#10283f,#24516b);color:white;text-align:center}
+.hero h1{font-size:38px;margin:0 0 18px}
+.hero p{font-size:18px;color:#e0e8ef}
+.search{background:white;padding:15px;border-radius:12px;max-width:750px;margin:30px auto;display:flex;gap:10px}
+input,select{padding:14px;border:1px solid #ddd;border-radius:8px;min-width:0;flex:1}
+button{background:#e8b84b;border:0;padding:14px 24px;border-radius:8px;font-weight:bold;cursor:pointer}
+section{padding:45px 8%}
+h2{color:#10283f}
+.categories,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+.category,.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 15px #10283f12}
+.category{text-align:center;font-weight:bold}
+.card h3{margin-top:0;color:#10283f}
+.price{color:#b88620;font-weight:bold}
+.empty{text-align:center;padding:35px;color:#657587}
+footer{background:#10283f;color:white;text-align:center;padding:25px}
+@media(max-width:600px){header{padding:18px 5%}header nav{display:none}.hero h1{font-size:28px}.search{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">جارك</div>
+<nav>
+<a href="#home">الرئيسية</a>
+<a href="#categories">الأقسام</a>
+<a href="#equipment">المعدات</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<h1>المعدة اللي محتاجها... أقرب مما تتخيل</h1>
+<p>منصة تجمع أصحاب المعدات والباحثين عن تأجيرها في كل أنحاء مصر.</p>
+<div class="search">
+<input id="search" placeholder="ابحث عن معدة...">
+<select id="governorate">
+<option value="">كل المحافظات</option>
+<option>القاهرة</option>
+<option>الجيزة</option>
+<option>الدقهلية</option>
+<option>الإسكندرية</option>
+<option>الشرقية</option>
+<option>القليوبية</option>
+</select>
+<button onclick="searchEquipment()">ابحث</button>
+</div>
+</div>
+
+<section id="categories">
+<h2>تصفح الأقسام</h2>
+<div class="categories">
+<div class="category">🏗️ معدات البناء</div>
+<div class="category">🚜 معدات زراعية</div>
+<div class="category">⚡ معدات كهربائية</div>
+<div class="category">🔧 معدات صناعية</div>
+<div class="category">🚚 معدات النقل</div>
+<div class="category">🛠️ أدوات ومعدات متنوعة</div>
+</div>
+</section>
+
+<section id="equipment">
+<h2>المعدات المتاحة</h2>
+<div class="cards" id="results">
+<div class="empty">قريبًا ستظهر هنا المعدات المعروضة للتأجير.</div>
+</div>
+</section>
+
+<footer>
+جارك © 2026 — منصة تأجير المعدات في مصر
+</footer>
+
+<script>
+function searchEquipment(){
+const q=document.getElementById('search').value;
+const g=document.getElementById('governorate').value;
+alert('بحثك: '+(q||'كل المعدات')+' - '+(g||'كل المحافظات')+'\nسيتم ربط البحث بقاعدة البيانات في الخطوات القادمة.');
+}
+</script>
+
+</body>
+</html>
