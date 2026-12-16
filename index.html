@@ -164,6 +164,8 @@ nav a:hover{color:var(--gold)}
 }
 
 .login-link{
+  background:transparent;
+  cursor:pointer;
   color:var(--white);
   font-size:13px;
   border:1px solid var(--border);
@@ -572,6 +574,101 @@ footer p{
   margin-top:20px;
 }
 
+
+/* AUTHENTICATION */
+.auth-modal{
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(0,0,0,.78);
+  backdrop-filter:blur(8px);
+}
+.auth-modal.open{display:flex}
+.auth-panel{
+  width:min(100%,460px);
+  max-height:90vh;
+  overflow:auto;
+  position:relative;
+  padding:30px;
+  background:linear-gradient(145deg,#1b1b1f,#101012);
+  border:1px solid var(--border);
+  border-radius:20px;
+  box-shadow:0 25px 80px #000b;
+}
+.auth-close{
+  position:absolute;
+  top:12px;
+  left:14px;
+  width:36px;
+  height:36px;
+  border:1px solid #39373a;
+  border-radius:50%;
+  background:#222226;
+  color:var(--white);
+  font-size:20px;
+}
+.auth-panel h2{margin:0 0 5px;color:var(--gold-light);font-size:23px}
+.auth-description{margin:0 0 20px;color:var(--muted);font-size:13px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:20px}
+.auth-tab{
+  flex:1;
+  padding:10px;
+  border:1px solid #39373a;
+  border-radius:9px;
+  background:#171719;
+  color:var(--white);
+}
+.auth-tab.active{background:#332a18;border-color:var(--gold);color:var(--gold-light)}
+.auth-form label{display:block;margin:12px 0 6px;color:#d8d5ce;font-size:13px}
+.auth-form input{
+  width:100%;
+  padding:13px;
+  border:1px solid #353438;
+  border-radius:9px;
+  background:#0d0d0f;
+  color:var(--white);
+  outline:none;
+}
+.auth-form input:focus{border-color:var(--gold)}
+.auth-submit{
+  width:100%;
+  margin-top:20px;
+  padding:13px;
+  border:0;
+  border-radius:9px;
+  background:linear-gradient(135deg,var(--gold-light),var(--gold));
+  color:#17130a;
+  font-weight:bold;
+}
+.auth-message{min-height:24px;margin:13px 0 0;color:var(--gold-light);font-size:12px}
+.auth-switch{
+  display:block;
+  margin-top:15px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:var(--gold-light);
+  text-decoration:underline;
+  font-size:12px;
+}
+.forgot-password-link{display:block;margin:10px 0 0 auto;padding:0;border:0;background:transparent;color:var(--gold-light);text-decoration:underline;font-size:12px}\n.auth-action-buttons{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.auth-action-buttons button{
+  padding:12px 22px;
+  border:1px solid var(--gold);
+  border-radius:9px;
+  background:transparent;
+  color:var(--gold-light);
+  font-weight:bold;
+}
+.auth-action-buttons button.primary{background:var(--gold);color:#17130a}
+@media(max-width:600px){
+  .auth-panel{padding:25px 19px}
+}
+
 /* MOBILE */
 
 @media(max-width:800px){
@@ -650,7 +747,7 @@ footer p{
     </nav>
 
     <div class="header-actions">
-      <a href="#account" class="login-link">دخول / تسجيل</a>
+      <button type="button" id="accountButton" class="login-link" onclick="openAuthModal()">دخول / تسجيل</button>
       <button class="menu-toggle" onclick="toggleMenu()" aria-label="فتح القائمة">☰</button>
     </div>
   </div>
@@ -822,11 +919,14 @@ footer p{
   </div>
 </section>
 
-<!-- ACCOUNT PLACEHOLDER -->
+<!-- ACCOUNT AND MEMBER ACTIONS -->
 <div class="cta" id="account">
   <h2>انضم إلى عالم <span>GARAK</span></h2>
-  <p>قريبًا ستتمكن من إنشاء حسابك وإدارة عمليات التأجير من مكان واحد.</p>
-  <a href="#home" class="cta-button">اكتشف المنصة</a>
+  <p>تصفح المعدات متاح للجميع. سجّل الدخول عند رغبتك في طلب التأجير أو عرض معدتك.</p>
+  <div class="auth-action-buttons">
+    <button type="button" class="primary" onclick="requireAccount('list')">اعرض معدتك</button>
+    <button type="button" onclick="requireAccount('rent')">اطلب تأجير معدة</button>
+  </div>
 </div>
 
 </main>
@@ -840,8 +940,362 @@ footer p{
   </div>
 </footer>
 
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- AUTHENTICATION MODAL -->
+<div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle" onclick="if(event.target===this) closeAuthModal()">
+  <div class="auth-panel">
+    <button type="button" class="auth-close" onclick="closeAuthModal()" aria-label="إغلاق">×</button>
+    <h2 id="authTitle">مرحبًا بك في GARAK</h2>
+    <p class="auth-description">سجّل حسابك أو ادخل إلى حسابك للمتابعة.</p>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="loginTab" onclick="showAuthForm('login')">تسجيل الدخول</button>
+      <button type="button" class="auth-tab" id="signupTab" onclick="showAuthForm('signup')">إنشاء حساب</button>
+    </div>
+
+    <form class="auth-form" id="loginForm">
+      <label for="loginEmail">البريد الإلكتروني</label>
+      <input id="loginEmail" type="email" autocomplete="email" required>
+      <label for="loginPassword">كلمة المرور</label>
+      <input id="loginPassword" type="password" autocomplete="current-password" minlength="6" required>
+      <button type="button" class="forgot-password-link" onclick="showRecoveryForm('email')">نسيت كلمة المرور؟</button>
+      <button class="auth-submit" type="submit">دخول</button>
+    </form>
+
+    <form class="auth-form" id="signupForm" hidden>
+      <label for="signupName">الاسم بالكامل</label>
+      <input id="signupName" type="text" autocomplete="name" maxlength="100" required>
+      <label for="signupEmail">البريد الإلكتروني</label>
+      <input id="signupEmail" type="email" autocomplete="email" required>
+      <label for="signupPassword">كلمة المرور (6 أحرف على الأقل)</label>
+      <input id="signupPassword" type="password" autocomplete="new-password" minlength="6" required>
+      <button class="auth-submit" type="submit">إنشاء الحساب</button>
+    </form>
+
+    <form class="auth-form" id="recoveryEmailForm" hidden>
+      <label for="recoveryEmail">البريد الإلكتروني المسجل</label>
+      <input id="recoveryEmail" type="email" autocomplete="email" required>
+      <button class="auth-submit" type="submit">إرسال كود الاستعادة</button>
+      <button type="button" class="auth-switch" onclick="showAuthForm('login')">العودة لتسجيل الدخول</button>
+    </form>
+
+    <form class="auth-form" id="recoveryCodeForm" hidden>
+      <label for="recoveryCode">كود الاستعادة المرسل إلى بريدك</label>
+      <input id="recoveryCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required>
+      <label for="recoveryNewPassword">كلمة المرور الجديدة</label>
+      <input id="recoveryNewPassword" type="password" autocomplete="new-password" minlength="6" required>
+      <label for="recoveryConfirmPassword">تأكيد كلمة المرور الجديدة</label>
+      <input id="recoveryConfirmPassword" type="password" autocomplete="new-password" minlength="6" required>
+      <button class="auth-submit" type="submit">تأكيد وتغيير كلمة المرور</button>
+      <button type="button" class="auth-switch" onclick="showRecoveryForm('email')">إعادة إرسال كود جديد</button>
+    </form>
+
+    <div class="auth-message" id="authMessage" aria-live="polite"></div>
+  </div>
+</div>
+
 <script>
 let userLocation = null;
+
+window.addEventListener("DOMContentLoaded", initializeGarakAuth);
+
+/* SUPABASE AUTHENTICATION
+   Paste your Supabase Publishable Key in the value below.
+   Never use a service_role key or an sb_secret_ key in this public website.
+*/
+const GARAK_SUPABASE_URL = "https://vycvjmfxtjgdadeznzm.supabase.co";
+const GARAK_SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+let garakSupabase = null;
+let currentGarakUser = null;
+
+function initializeGarakAuth(){
+  const keyIsSet = GARAK_SUPABASE_PUBLISHABLE_KEY &&
+    GARAK_SUPABASE_PUBLISHABLE_KEY !== "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+
+  if(!window.supabase || !keyIsSet){
+    console.warn("GARAK Auth: Supabase library or Publishable Key is not configured yet.");
+    return;
+  }
+
+  garakSupabase = window.supabase.createClient(
+    GARAK_SUPABASE_URL,
+    GARAK_SUPABASE_PUBLISHABLE_KEY
+  );
+
+  garakSupabase.auth.getSession().then(function(result){
+    if(result.error){
+      console.error("Could not read GARAK session:", result.error.message);
+      return;
+    }
+    currentGarakUser = result.data.session ? result.data.session.user : null;
+    updateGarakAccountButton();
+  });
+
+  garakSupabase.auth.onAuthStateChange(function(event, session){
+    currentGarakUser = session ? session.user : null;
+    updateGarakAccountButton();
+  });
+}
+
+function updateGarakAccountButton(){
+  const button = document.getElementById("accountButton");
+  if(!button) return;
+
+  if(currentGarakUser){
+    button.textContent = "تسجيل الخروج";
+    button.onclick = signOutGarak;
+  }else{
+    button.textContent = "دخول / تسجيل";
+    button.onclick = openAuthModal;
+  }
+}
+
+function openAuthModal(){
+  const modal = document.getElementById("authModal");
+  if(!modal) return;
+  modal.classList.add("open");
+  document.body.style.overflow = "hidden";
+  showAuthForm("login");
+  setAuthMessage("");
+}
+
+function closeAuthModal(){
+  const modal = document.getElementById("authModal");
+  if(modal) modal.classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+function hideAllAuthForms(){
+  ["loginForm","signupForm","recoveryEmailForm","recoveryCodeForm"].forEach(function(id){
+    document.getElementById(id).hidden = true;
+  });
+  document.querySelector(".auth-tabs").hidden = false;
+}
+
+function showAuthForm(formName){
+  hideAllAuthForms();
+  const isLogin = formName === "login";
+  document.getElementById(isLogin ? "loginForm" : "signupForm").hidden = false;
+  document.getElementById("loginTab").classList.toggle("active", isLogin);
+  document.getElementById("signupTab").classList.toggle("active", !isLogin);
+  document.querySelector(".auth-tabs").hidden = false;
+  document.getElementById("authTitle").textContent =
+    isLogin ? "مرحبًا بعودتك إلى GARAK" : "أنشئ حسابك في GARAK";
+  setAuthMessage("");
+}
+
+function showRecoveryForm(step){
+  hideAllAuthForms();
+  document.querySelector(".auth-tabs").hidden = true;
+  if(step === "email"){
+    document.getElementById("recoveryEmailForm").hidden = false;
+    document.getElementById("authTitle").textContent = "استعادة كلمة المرور";
+    const loginEmail = document.getElementById("loginEmail").value.trim();
+    if(loginEmail) document.getElementById("recoveryEmail").value = loginEmail;
+    setAuthMessage("اكتب بريدك الإلكتروني وسنرسل لك كود الاستعادة.");
+  }else{
+    document.getElementById("recoveryCodeForm").hidden = false;
+    document.getElementById("authTitle").textContent = "تعيين كلمة مرور جديدة";
+    setAuthMessage("أدخل الكود الذي وصلك على بريدك الإلكتروني.");
+  }
+}
+
+function setAuthMessage(message){
+  const element = document.getElementById("authMessage");
+  if(element) element.textContent = message || "";
+}
+
+function authErrorMessage(error){
+  const message = error && error.message ? error.message : "حدث خطأ غير متوقع.";
+  if(message.toLowerCase().includes("invalid login credentials")){
+    return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+  }
+  if(message.toLowerCase().includes("user already registered")){
+    return "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.";
+  }
+  if(message.toLowerCase().includes("password")){
+    return "تأكد من كلمة المرور؛ يجب أن تكون 6 أحرف على الأقل.";
+  }
+  return message;
+}
+
+document.getElementById("loginForm").addEventListener("submit", async function(event){
+  event.preventDefault();
+
+  if(!garakSupabase){
+    setAuthMessage("إعداد الربط غير مكتمل. يجب إضافة Publishable Key من Supabase أولًا.");
+    return;
+  }
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const submitButton = this.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  submitButton.textContent = "جارٍ تسجيل الدخول...";
+
+  const result = await garakSupabase.auth.signInWithPassword({email:email,password:password});
+
+  submitButton.disabled = false;
+  submitButton.textContent = "دخول";
+
+  if(result.error){
+    setAuthMessage(authErrorMessage(result.error));
+    return;
+  }
+
+  currentGarakUser = result.data.user;
+  updateGarakAccountButton();
+  setAuthMessage("تم تسجيل الدخول بنجاح.");
+  setTimeout(closeAuthModal, 700);
+});
+
+document.getElementById("signupForm").addEventListener("submit", async function(event){
+  event.preventDefault();
+
+  if(!garakSupabase){
+    setAuthMessage("إعداد الربط غير مكتمل. يجب إضافة Publishable Key من Supabase أولًا.");
+    return;
+  }
+
+  const fullName = document.getElementById("signupName").value.trim();
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  const submitButton = this.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  submitButton.textContent = "جارٍ إنشاء الحساب...";
+
+  const result = await garakSupabase.auth.signUp({
+    email:email,
+    password:password,
+    options:{
+      data:{full_name:fullName},
+      emailRedirectTo:window.location.origin
+    }
+  });
+
+  submitButton.disabled = false;
+  submitButton.textContent = "إنشاء الحساب";
+
+  if(result.error){
+    setAuthMessage(authErrorMessage(result.error));
+    return;
+  }
+
+  if(result.data.session){
+    currentGarakUser = result.data.user;
+    updateGarakAccountButton();
+    setAuthMessage("تم إنشاء الحساب وتسجيل الدخول بنجاح.");
+    setTimeout(closeAuthModal, 900);
+  }else{
+    setAuthMessage("تم إنشاء الحساب. افتح رسالة التأكيد التي أرسلناها إلى بريدك الإلكتروني، ثم ارجع لتسجيل الدخول.");
+  }
+});
+
+document.getElementById("recoveryEmailForm").addEventListener("submit", async function(event){
+  event.preventDefault();
+  if(!garakSupabase){
+    setAuthMessage("إعداد الربط غير مكتمل. أضف Publishable Key أولًا.");
+    return;
+  }
+  const email = document.getElementById("recoveryEmail").value.trim();
+  const button = this.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = "جارٍ إرسال الكود...";
+  const result = await garakSupabase.auth.resetPasswordForEmail(email);
+  button.disabled = false;
+  button.textContent = "إرسال كود الاستعادة";
+  if(result.error){
+    setAuthMessage(authErrorMessage(result.error));
+    return;
+  }
+  showRecoveryForm("code");
+  document.getElementById("recoveryEmail").value = email;
+  setAuthMessage("إذا كان البريد مسجلًا، ستصلك رسالة استعادة. أدخل الكود الموجود بها.");
+});
+
+document.getElementById("recoveryCodeForm").addEventListener("submit", async function(event){
+  event.preventDefault();
+  if(!garakSupabase){
+    setAuthMessage("إعداد الربط غير مكتمل. أضف Publishable Key أولًا.");
+    return;
+  }
+  const email = document.getElementById("recoveryEmail").value.trim();
+  const token = document.getElementById("recoveryCode").value.trim();
+  const password = document.getElementById("recoveryNewPassword").value;
+  const confirmPassword = document.getElementById("recoveryConfirmPassword").value;
+  if(password.length < 6){
+    setAuthMessage("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
+    return;
+  }
+  if(password !== confirmPassword){
+    setAuthMessage("كلمتا المرور غير متطابقتين.");
+    return;
+  }
+  const button = this.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = "جارٍ التحقق...";
+  const verification = await garakSupabase.auth.verifyOtp({
+    email:email,
+    token:token,
+    type:"recovery"
+  });
+  if(verification.error){
+    button.disabled = false;
+    button.textContent = "تأكيد وتغيير كلمة المرور";
+    setAuthMessage("الكود غير صحيح أو انتهت صلاحيته. اطلب كودًا جديدًا وحاول مرة أخرى.");
+    return;
+  }
+  const update = await garakSupabase.auth.updateUser({password:password});
+  button.disabled = false;
+  button.textContent = "تأكيد وتغيير كلمة المرور";
+  if(update.error){
+    setAuthMessage(authErrorMessage(update.error));
+    return;
+  }
+  currentGarakUser = update.data.user;
+  updateGarakAccountButton();
+  setAuthMessage("تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.");
+  document.getElementById("loginEmail").value = email;
+  document.getElementById("loginPassword").value = "";
+  setTimeout(function(){ showAuthForm("login"); }, 1300);
+});
+
+async function signOutGarak(){
+  if(!garakSupabase){
+    openAuthModal();
+    return;
+  }
+  const result = await garakSupabase.auth.signOut();
+  if(result.error){
+    alert("تعذر تسجيل الخروج: " + authErrorMessage(result.error));
+    return;
+  }
+  currentGarakUser = null;
+  updateGarakAccountButton();
+  setStatus("تم تسجيل الخروج.");
+}
+
+function requireAccount(action){
+  if(!currentGarakUser){
+    openAuthModal();
+    setAuthMessage(
+      action === "list"
+        ? "سجّل الدخول أولًا، وبعدها تقدر تكمل إضافة معدتك."
+        : "سجّل الدخول أولًا، وبعدها تقدر تكمل طلب التأجير."
+    );
+    return;
+  }
+
+  setStatus(
+    action === "list"
+      ? "تم تسجيل الدخول. خطوة إضافة المعدات وربط نموذجها بقاعدة البيانات هي المرحلة التالية."
+      : "تم تسجيل الدخول. خطوة طلب التأجير وربطها بجدول الطلبات هي المرحلة التالية."
+  );
+}
+
+
 
 function hideIntro(){
   const intro = document.getElementById("intro");
